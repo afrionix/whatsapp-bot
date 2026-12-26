@@ -59,8 +59,8 @@ const KEYWORDS = {
         //1. Ignore your own messages (so the bot never replies to itself).
         if (msg.fromMe) return;
 
-        //2. Ignore group messages - the bot only answers 1-to-1 chats.
-        if (msg.from.endsWith('@g.us')) return;
+        // 2. Only answer 1-to-1 chats — ignore groups, channels and broadcasts.
+        if (!msg.from.endsWith('@c.us') && !msg.from.endsWith('@lid')) return;
 
         //3. Ignore messages with no text (photos, voice notes, etc.).
         if (!msg.body) return;

@@ -1,2 +1,3 @@
 node_modules/
-.wwebjs-auth/
+.wwebjs_auth/
+.wwebjs_cache/
