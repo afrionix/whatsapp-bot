@@ -8,8 +8,11 @@ let REPLIES = JSON.parse(fs.readFileSync('replies.json', 'utf8'));
 
 // Save the replies to replies.json after the owner changes it.
 function saveReplies() {
-    fs.writeFileSync('replies.json', JSON.stringify(replies, null, 2));
+    fs.writeFileSync('replies.json', JSON.stringify(REPLIES, null, 2));
 }
+
+//The bot's owner's WhatsApp number - filled in once it logs in.
+let myNumber = '';
 
 //Words that trigger each reply. And your own words here.
 const KEYWORDS = {
@@ -46,6 +49,7 @@ const KEYWORDS = {
     });
 
     client.on('ready', () => {
+        myNumber = client.info.wid.user + '@c.us';
         console.log('WhatsApp bot is ready! It will reply to messages automatically.');
     });
 
@@ -55,6 +59,44 @@ const KEYWORDS = {
 
     //When a message is received, decide what to do with it.
     client.on('message', async (msg) => {
+        //Owner commands - only your own messages to yourself 
+        if (msg.froMe && sg.froom === myNumber) {
+            if (!msg.body) return;
+            const text = msg.body.trim();
+
+            //Set prices: yoour new reply here.
+            if (text.toLowerCase().startsWith('set ')) {
+                const rest = text.slice(4);
+                const colon = rest.indexOf(':');
+                if (colon === -1) {
+                    await msg.reply('Write it like this: set prices: your new reply here');
+                    return;
+                }
+                const name = rest.slice(0, colon).trim().toLowerCase();
+                const newText = rest.slice(colon + 1).trim();
+                if (!REPLIES[name]) {
+                    await msg.reply('I do not have a reply called "' + name + '". Try: greeting, help, price, timing, location.');
+                        return;
+                }
+                REPLIES[name] = newText;
+                saveReplies();
+                await msg.reply('Saved! The "'+ name + '" reply is now: ' + newText);
+                return;
+            }
+
+            //Show Replies
+            if (text.toLowerCase() === 'show replies') {
+                let list = 'Current replies:';
+                for (const name of Object.keys(REPLIES)) {
+                    list += '\n'+ name + ': '+ REPLIES[name];
+                }
+                await msg.reply(list);
+                return;
+            }
+
+            return;
+        }
+
         //1. Ignore your own messages (so the bot never replies to itself).
         if (msg.fromMe) return;
 
