@@ -1,16 +1,15 @@
 // WhatsApp Auto-Reply Bot
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
+const fs = require('fs');
 
-// The bot's answers.
-const REPLIES = {
-    greeting: "Hello! Thanks for messaging. This is an auto-reply bot. Type *help* to see what I can answer.",
-    help: "I can answer these words:\n- *hi* - greeting\n- *price* - prices\n- *timing* - opening hours\n- *location* - where we are\n- *help* - this list",
-    price: "Our price list is being updated. Please leave your name and we will send it to you shortly.",
-    timing: "We are open Monday to Saturday, 9:00 AM to 6:00 PM.",
-    location: "We are based in Islamabad, Pakistan. Full address coming soon.",
-    fallback: "Sorry, I didn't understand that. Type *help* to see what I can answer.",
-};
+//Replies now lives in replies.json. 
+let REPLIES = JSON.parse(fs.readFileSync('replies.json', 'utf8'));
+
+// Save the replies to replies.json after the owner changes it.
+function saveReplies() {
+    fs.writeFileSync('replies.json', JSON.stringify(replies, null, 2));
+}
 
 //Words that trigger each reply. And your own words here.
 const KEYWORDS = {
