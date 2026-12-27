@@ -49,7 +49,7 @@ const KEYWORDS = {
     });
 
     client.on('ready', () => {
-        myNumber = client.info.wid.user + '@c.us';
+        myNumber = client.info.wid._serialized;
         console.log('WhatsApp bot is ready! It will reply to messages automatically.');
     });
 
@@ -58,9 +58,11 @@ const KEYWORDS = {
     });
 
     //When a message is received, decide what to do with it.
-    client.on('message', async (msg) => {
+    client.on('message_create', async (msg) => {
+        console.log('DEBUG from:', msg.from, '| fromMe:', msg.fromMe, '| myNumber:', myNumber);
+
         //Owner commands - only your own messages to yourself 
-        if (msg.froMe && sg.froom === myNumber) {
+        if (msg.fromMe && msg.from === myNumber) {
             if (!msg.body) return;
             const text = msg.body.trim();
 
