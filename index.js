@@ -14,6 +14,9 @@ function saveReplies() {
 //The bot's owner's WhatsApp number - filled in once it logs in.
 let myNumber = '';
 
+//Busy mode - when true, everyone gets the busy reply. When false, the bot replies normally.
+let busyMode = false;
+
 //Words that trigger each reply. And your own words here.
 const KEYWORDS = {
     greeting: ["hi", "hello", "salam", "hey"],
@@ -59,7 +62,6 @@ const KEYWORDS = {
 
     //When a message is received, decide what to do with it.
     client.on('message_create', async (msg) => {
-        console.log('DEBUG from:', msg.from, '| fromMe:', msg.fromMe, '| myNumber:', myNumber);
 
         //Owner commands - only your own messages to yourself 
         if (msg.fromMe && msg.from === myNumber) {
@@ -96,6 +98,20 @@ const KEYWORDS = {
                 return;
             }
 
+            //If the owner writes "busy on", turn busy mode on.
+            if (text.toLowerCase() === 'busy on') {
+                busyMode = true;
+                await msg.reply('Busy mode is on. I will reply to everyone with the busy message.');
+                return; 
+            }
+
+            //If the owner writes "busy off", turn busy mode off/
+            if (text.toLowerCase() === 'busy off') {
+                busyMode = false;
+                await msg.reply('Busy mode is off. I will reply normally.')
+                return; 
+            }
+
             return;
         }
 
@@ -111,7 +127,7 @@ const KEYWORDS = {
         const text = msg.body.trim();
         console.log(`[${new Date().toLocaleTimeString()}] ${msg.from}: ${text}`);
         
-        const reply = findReply(text);
+        const reply = busyMode ? REPLIES.busy : findReply(text);
         await msg.reply(reply);
         console.log(` -> Replied: ${reply.split('\n')[0]}`);
     });

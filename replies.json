@@ -4,5 +4,6 @@
   "price": "Our prices start at RS 500",
   "timing": "We are open Monday to Saturday, 9:00 AM to 6:00 PM.",
   "location": "We are based in Islamabad, Pakistan. Full address coming soon.",
-  "fallback": "Sorry, I didn't understand that. Type *help* to see what I can answer."
+  "fallback": "Sorry, I didn't understand that. Type *help* to see what I can answer.",
+  "busy": "I am busy right now, I'll get back to you later."
 }
